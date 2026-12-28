@@ -18,7 +18,7 @@ function merge(next){
  return count
 }
 let refreshMap
-window.addEventListener('load',()=>{refreshMap=initMap()})
+try{refreshMap=initMap()}catch{el('mapNote').textContent='Nie udało się uruchomić mapy. Odśwież stronę.';refreshMap=windLayer(null)}
 function draw(){
  refreshMap?.()
  const expanded=el("history").querySelector("details")?.open
@@ -56,6 +56,7 @@ window.addEventListener('beforeinstallprompt',event=>{
 })
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{el('install').hidden=true})
 draw()
+if(location.hash==='#stations')el('stations').scrollIntoView()
 refresh()
 setInterval(refresh,600000)
 setInterval(draw,60000)

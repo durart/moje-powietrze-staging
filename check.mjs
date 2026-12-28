@@ -17,7 +17,7 @@ assert.equal(vm.runInContext('new Set(points.map(p=>p.id)).size',context),4)
 assert.equal(vm.runInContext('valuesFor(points[3],{dust:[[123,17]]})[1][1]',context),17)
 assert.equal(vm.runInContext('valuesFor(points[0],{78386:[123,0,9]})[0][1]',context),0)
 assert.equal(vm.runInContext('valuesFor(points[2],{})[0][1]',context),undefined)
-assert.ok(read('sw.js').includes('./map.js'))
+assert.ok(read('sw.js').includes('./map.js?v=031'))
 assert.ok(read('index.html').includes('id="map"'))
 vm.runInContext(read('wind.js'),context)
 const analyze=vm.runInContext('windAnalysis',context)
@@ -29,3 +29,13 @@ assert.equal(analyze([100,1,180],100).to,undefined)
 assert.equal(analyze([100,8,180],3600101).to,undefined)
 assert.equal(analyze(null,100).to,undefined)
 assert.equal(analyze([100,10,135],100).label.includes('skośnie'),true)
+import {createHash} from 'node:crypto'
+for(const file of ['leaflet.css','leaflet.js']){
+ const hash=createHash('sha256').update(fs.readFileSync('public/'+file)).digest('base64')
+ assert.ok(read('index.html').includes('./'+file+'" integrity="sha256-'+hash))
+}
+assert.ok(read('index.html').includes('href="#stations"'))
+for(const file of ['map.js','app.js','wind.js']){
+ assert.ok(read('index.html').includes('./'+file+'?v=031'))
+ assert.ok(read('sw.js').includes('./'+file+'?v=031'))
+}
