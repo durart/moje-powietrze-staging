@@ -22,13 +22,19 @@ function category(data){
  const level=a['Wartość indeksu']
  return valid(level)&&level<=5?[time(a[date]),level]:null
 }
+function windReading({current,current_units}){
+ const {time,wind_speed_10m:speed,wind_direction_10m:from}=current
+ if(![time,speed,from].every(valid)||from>360||current_units.wind_speed_10m!=='km/h'||current_units.wind_direction_10m!=='°')return null
+ return [time*1000,speed,from]
+}
 async function readings(){
  const result={}
  await Promise.all([
  ['fine',root+'data/getData/31797',official],
  ['dust',root+'data/getData/31623',official],
  ['index',root+'aqindex/getIndex/20347',category],
- ['local',community,nearby]
+ ['local',community,nearby],
+ ['wind','https://api.open-meteo.com/v1/forecast?latitude=54.33&longitude=18.54&current=wind_speed_10m,wind_direction_10m&timeformat=unixtime',windReading]
  ].map(async ([key,url,parse])=>{
   try{
    const response=await fetch(url,{signal:AbortSignal.timeout(30000)})

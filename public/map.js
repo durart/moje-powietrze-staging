@@ -16,6 +16,7 @@ function initMap(){
  let selected=points[0]
  const pins=[]
  function display(){
+  updateWind()
   for(const {point,button} of pins){
    const [date,value]=valuesFor(point,state)[metric.value]
    const old=stale(date,point.official?120:20)
@@ -30,7 +31,7 @@ function initMap(){
   details.innerHTML='<b>'+stationName(selected)+'</b><br><small>'+km+' km · '+(selected.official?'średnie godzinowe':'pomiar chwilowy')+'</small><div class="readings">'+rows+'</div>'
  }
  const map=window.L?L.map(area,{scrollWheelZoom:false,zoomSnap:0.25,attributionControl:true}):null
- const fit=()=>map?.fitBounds(points.map(p=>p.coords),{padding:[46,48]})
+ const fit=()=>map?.fitBounds([plant,estate,...points.map(p=>p.coords)],{padding:[55,60]})
  if(map){
   fit()
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
@@ -41,6 +42,7 @@ function initMap(){
   el('mapNote').textContent='Schemat lokalizacji · podkład wymaga internetu'
   el('fit').hidden=true
  }
+ const updateWind=windLayer(map)
  for(const point of points){
   const button=document.createElement('button')
   button.className='pin'+(point.official?' official':'')

@@ -9,7 +9,7 @@ const stale=(t,m)=>!t||Date.now()-t>m*60000
 const stamp=(t,m=120)=>t?new Date(t).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(stale(t,m)?' · archiwum':''):'Brak pomiaru'
 function merge(next){
  let count=0
- for(const key of ['fine','dust','index',...Object.keys(stations)]){
+ for(const key of ['fine','dust','index','wind',...Object.keys(stations)]){
   const value=next.local?.[key]||next[key]
   const date=v=>Array.isArray(v?.[0])?v[0][0]:v?.[0]
   if(date(value)&&date(value)>=(date(state[key])||0)){state[key]=value;count++}
@@ -45,7 +45,7 @@ async function refresh(){
  try{const response=await fetch( './data.json',{cache:'no-store',signal:AbortSignal.timeout(19000)})
  if(response.ok)count=merge(await response.json())}catch{}
  draw()
- el('status').textContent=(count===6?'Pobrano dane · ':count?'Niepełne dane · ':Object.keys(state).length?'Tylko dane zapisane · ':'Brak danych · ')+ 'sprawdzono '+new Date().toLocaleTimeString('pl-PL')+' · co 10 min'
+ el('status').textContent=(count===7?'Pobrano dane · ':count?'Niepełne dane · ':Object.keys(state).length?'Tylko dane zapisane · ':'Brak danych · ')+ 'sprawdzono '+new Date().toLocaleTimeString('pl-PL')+' · co 10 min'
  el('refresh').disabled=false
 }
 el('refresh').onclick=refresh

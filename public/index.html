@@ -13,16 +13,30 @@
 .readings{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:14px}
 #metric{background:white;border:1px solid #bcccc3;color:#123f39;border-radius:12px;padding:10px;font-size:16px}
 #fit{padding:10px;font-size:12px}#stations h2{margin:0}
+
+#wind{margin:12px 0;padding:14px;background:#f6f3eb;border-radius:16px}
+#windArrow{color:#bc4014;font-size:34px;line-height:1;flex:none}
+#wind .row{justify-content:flex-start}
+#wind small{display:block;margin:6px 0}
+#wind summary{font-size:13px;font-weight:600}
+.air-arrow{height:86px;width:86px;pointer-events:none}
+#map .leaflet-tooltip{padding:1px 5px;color:#522e81;font-weight:bold}
 </style>
 <header><b><img src="./192.png" width="34" alt="">Moje Powietrze</b><button id="refresh">↻ Odśwież</button></header>
 <h1>Gdańsk · Kiełpinek <small>TEST</small></h1><p id="status" role="status">Pobieranie pomiarów…</p>
 <div id="panel"></div><section id="stations">
 <div class="row"><h2>Mapa pomiarów</h2><select id="metric" aria-label="Pył na mapie"><option value="0">PM2,5</option><option value="1">PM10</option></select></div>
 <p>Dotknij wyniku, aby zobaczyć oba pomiary.</p>
+<div id="wind">
+<div class="row"><span id="windArrow" hidden aria-hidden="true">↑</span><div><b id="analysis">Wiatr · Szadółki</b><div id="direction"></div></div></div>
+<small id="windTime"></small>
+<small>Model wiatru na 10 m · <a href="https://open-meteo.com/">Open-Meteo</a>. Kierunek nie potwierdza obecności zapachu.</small>
+<details><summary>Jak odczytać strzałkę?</summary><small>Strzałka pokazuje, dokąd wieje wiatr. Przerywana linia łączy rejon zakładu przy Jabłoniowej 55 z okolicą osiedla. Kierunek do osiedla to około 352°. Przyjęte orientacyjne progi odchylenia to do 30° dla napływu zgodnego i do 60° dla skośnego. Poniżej 2 km/h lub po godzinie od wskazania modelu wstrzymujemy ocenę. Nie uwzględniamy lokalnych zawirowań ani emisji.</small></details>
+</div>
 <div id="map" aria-label="Stacje pomiarowe w okolicy"></div>
 <div class="row"><small><span style="color:#006950">● Czujniki</span> · <span style="color:#3047a0">● GIOŚ</span> · µg/m³</small><button id="fit">Pokaż całość</button></div>
 <small id="mapNote">Lokalizacje przybliżone. Przerywany obrys oznacza starszy odczyt lub brak danych.</small>
 <div id="selected" aria-live="polite"></div></section>
 <div id="history"></div>
 <footer><details><summary>Jak czytać dane?</summary><p>Indeks dotyczy stacji GIOŚ, a nie mieszkania. Pyły GIOŚ to średnie godzinowe. Czujniki społeczne podają pomiary chwilowe i mają przybliżone lokalizacje. Nie uśredniamy tych źródeł. Czasy w strefie Warszawy. Odczyty starsze niż 2 godziny (GIOŚ) lub 20 minut (czujniki) oznaczamy jako archiwalne. Zapisane odczyty mogą pochodzić z poprzedniego połączenia.</p></details>
-<nav><span><a href="https://powietrze.gios.gov.pl/">GIOŚ</a> · <a href="https://sensor.community/">Sensor.Community</a> (ODbL)</span>TEST · 0.2.0</nav><button hidden id="install">Zainstaluj aplikację</button></footer><script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script><script src="./map.js"></script><script src="./app.js"></script></html>
+<nav><span><a href="https://powietrze.gios.gov.pl/">GIOŚ</a> · <a href="https://sensor.community/">Sensor.Community</a> (ODbL)</span>TEST · 0.3.0</nav><button hidden id="install">Zainstaluj aplikację</button></footer><script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script><script src="./wind.js"></script><script src="./map.js"></script><script src="./app.js"></script></html>
