@@ -36,6 +36,9 @@
 #advice p{margin:12px 0;font-size:14px}
 #advice summary,.measurements>summary{padding:12px 0 0;font-size:14px;font-weight:650}
 #stations>.row:first-child{flex-wrap:wrap}
+#forecast{scroll-margin:10px}#forecast h3{margin:14px 0 0;font-size:14px;color:#496461}
+.slot{padding:10px 0;border-bottom:1px solid #dfe9e4}.slot .row{flex-wrap:wrap;gap:4px}.slot b:last-child{color:#096450;font-variant-numeric:tabular-nums}.slot small{display:block;margin-top:3px}
+#forecast p{margin:8px 0}#forecast summary{font-weight:600;font-size:14px;margin:12px 0}
 </style>
 <header><b><img src="./192.png" width="34" alt="">Moje Powietrze</b><button id="refresh">↻ Odśwież</button></header>
 <h1>Gdańsk · Kiełpinek <small>TEST</small></h1><p id="status" role="status">Pobieranie pomiarów…</p>
@@ -48,6 +51,12 @@
 <small>Ocena dotyczy powietrza w okolicy. Jeśli za oknem czujesz dym lub silny zapach, odłóż wietrzenie.</small>
 <details><summary>Skąd te wskazówki?</summary><p>To orientacyjne wskazówki dla zdrowej osoby dorosłej. Uwzględniamy <a href="https://powietrze.gios.gov.pl/pjp/content/health_informations">zalecenia GIOŚ</a> i oba rodzaje pyłu. Gorszy aktualny wynik w okolicy podnosi ostrożność. Zielona ocena wymaga aktualnego indeksu GIOŚ i obu pomiarów najbliższego czujnika. Wskazówki dotyczące okien są szacunkowe. Nie znamy jakości powietrza w mieszkaniu ani lokalnych zapachów.</p></details>
 </section>
+<section id="forecast"><h2>Kiedy najlepiej?</h2>
+<p>Najlepsze godziny na bieg i krótkie wietrzenie</p>
+<div id="plans" aria-live="polite">Pobieram prognozę…</div>
+<p>Sprawdź bieżące pomiary przed wyjściem. Okno otwórz na krótko w podanym przedziale, o ile nie czujesz dymu ani uciążliwego zapachu.</p>
+<details><summary>Jak wybieramy godzinę?</summary><p>Porównujemy przyszłe pełne godziny od 6:00 do 22:00. Szukamy niskiego zapylenia i europejskiego indeksu do 40. Przy bieganiu liczą się też opady, wiatr i temperatura. Przy wietrzeniu pomijamy godziny z wiatrem wiejącym wprost od zakładu w Szadółkach. Model regionalny nie przewiduje zapachu ani stanu chodników. To orientacyjna propozycja, nie gwarancja.</p></details>
+<small><a href="https://open-meteo.com/">Open-Meteo</a> · CAMS ENSEMBLE · <span id="forecastTime"></span></small></section>
 <a class="jump" href="#stations">Mapa i wiatr ↓</a><details class="measurements"><summary>Sprawdź liczby i godziny pomiarów</summary><div id="panel"></div></details><section id="stations">
 <div class="row"><h2>Powietrze na mapie</h2><select id="metric" aria-label="Pył na mapie"><option value="0">PM2,5</option><option value="1">PM10</option></select></div>
 <p id="dustHint"></p>
@@ -68,4 +77,4 @@
 <small>Granice kolejnych przedziałów w µg/m³ dla PM2,5 wynoszą 13, 35 i 55, a dla PM10 wynoszą 20, 50 i 80. Wynik równy granicy należy do niższego przedziału. </small></details></section>
 <div id="history"></div>
 <footer><details><summary>Jak czytać dane?</summary><p>Indeks dotyczy stacji GIOŚ, a nie mieszkania. Pyły GIOŚ to średnie godzinowe. Czujniki społeczne podają pomiary chwilowe i mają przybliżone lokalizacje. Nie uśredniamy tych źródeł. Czasy w strefie Warszawy. Odczyty starsze niż 2 godziny (GIOŚ) lub 20 minut (czujniki) oznaczamy jako archiwalne. Zapisane odczyty mogą pochodzić z poprzedniego połączenia.</p></details>
-<nav><span><a href="https://powietrze.gios.gov.pl/">GIOŚ</a> · <a href="https://sensor.community/">Sensor.Community</a> (ODbL)</span>TEST · 0.5.0</nav><button hidden id="install">Zainstaluj aplikację</button></footer><script src="./leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script><script src="./wind.js?v=050"></script><script src="./map.js?v=050"></script><script src="./advice.js?v=050"></script><script src="./app.js?v=050"></script></html>
+<nav><span><a href="https://powietrze.gios.gov.pl/">GIOŚ</a> · <a href="https://sensor.community/">Sensor.Community</a> (ODbL)</span>TEST · 0.6.0</nav><button hidden id="install">Zainstaluj aplikację</button></footer><script src="./leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script><script src="./wind.js?v=060"></script><script src="./map.js?v=060"></script><script src="./advice.js?v=060"></script><script src="./forecast.js?v=060"></script><script src="./app.js?v=060"></script></html>

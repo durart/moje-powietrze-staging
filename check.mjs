@@ -17,7 +17,7 @@ assert.equal(vm.runInContext('new Set(points.map(p=>p.id)).size',context),4)
 assert.equal(vm.runInContext('valuesFor(points[3],{dust:[[123,17]]})[1][1]',context),17)
 assert.equal(vm.runInContext('valuesFor(points[0],{78386:[123,0,9]})[0][1]',context),0)
 assert.equal(vm.runInContext('valuesFor(points[2],{})[0][1]',context),undefined)
-assert.ok(read('sw.js').includes('./map.js?v=050'))
+assert.ok(read('sw.js').includes('./map.js?v=060'))
 assert.ok(read('index.html').includes('id="map"'))
 vm.runInContext(read('wind.js'),context)
 const analyze=vm.runInContext('windAnalysis',context)
@@ -36,8 +36,8 @@ for(const file of ['leaflet.css','leaflet.js']){
 }
 assert.ok(read('index.html').includes('href="#stations"'))
 for(const file of ['map.js','app.js','wind.js']){
- assert.ok(read('index.html').includes('./'+file+'?v=050'))
- assert.ok(read('sw.js').includes('./'+file+'?v=050'))
+ assert.ok(read('index.html').includes('./'+file+'?v=060'))
+ assert.ok(read('sw.js').includes('./'+file+'?v=060'))
 }
 const band=vm.runInContext('dustBand',context)
 for(const [metric,limits] of [[0,[13,35,55]],[1,[20,50,80]]]){
@@ -66,4 +66,18 @@ assert.equal(assess({...base,index:[now,4]},now).kind,3)
 assert.equal(assess({...base,index:[now,3]},now).kind,2)
 assert.equal(assess({...base,index:[now,2]},now).kind,1)
 assert.equal(assess({...base,index:[now-121*60000,0]},now).kind,4)
-assert.ok(read('sw.js').includes('./advice.js?v=050'))
+assert.ok(read('sw.js').includes('./advice.js?v=060'))
+import {combine} from './forecast-data.mjs'
+vm.runInContext(read('forecast.js'),context)
+const choose=vm.runInContext('chooseHour',context)
+const byDay=vm.runInContext('optionsForDay',context)
+const start=Date.parse('2026-12-28T16:30:00Z')
+const first=[start+1800000,14,4,8,90,8,270,5]
+const second=[first[0]+3600000,22,6,9,0,9,175,8]
+assert.equal(choose([first,second],true),second)
+assert.equal(choose([first,second],false),first)
+assert.equal(choose([[first[0],60,10,20,0,5,275,9]],true),undefined)
+assert.equal(byDay([first,second],first[0],0).length,1)
+assert.equal(byDay([first,second],start,1).length,0)
+assert.equal(combine({time:[first[0]/1000],european_aqi:[null],pm2_5:[1],pm10:[2]},{time:[],precipitation_probability:[],wind_speed_10m:[],wind_direction_10m:[],temperature_2m:[]},start),null)
+assert.ok(read('sw.js').includes('./forecast.js?v=060'))

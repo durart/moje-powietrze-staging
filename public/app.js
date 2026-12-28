@@ -8,6 +8,7 @@ const format=n=>Number.isFinite(n)?n.toLocaleString('pl-PL',{maximumFractionDigi
 const stale=(t,m)=>!t||Date.now()-t>m*60000
 const stamp=(t,m=120)=>t?new Date(t).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+(stale(t,m)?' · archiwum':''):'Brak pomiaru'
 function merge(next){
+ if(next.forecast?.[0]>=(state.forecast?.[0]||0))state.forecast=next.forecast
  let count=0
  for(const key of ['fine','dust','index','wind',...Object.keys(stations)]){
   const value=next.local?.[key]||next[key]
@@ -21,6 +22,7 @@ let refreshMap
 try{refreshMap=initMap()}catch{el('mapNote').textContent='Nie udało się uruchomić mapy. Odśwież stronę.';refreshMap=windLayer(null)}
 function draw(){
  showAdvice()
+ showForecast()
  refreshMap?.()
  const expanded=el("history").querySelector("details")?.open
  const [t,level]=state.index||[]
@@ -57,7 +59,7 @@ window.addEventListener('beforeinstallprompt',event=>{
 })
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{el('install').hidden=true})
 draw()
-if(location.hash==='#stations')el('stations').scrollIntoView()
+if(['#stations','#forecast'].includes(location.hash))el(location.hash.slice(1)).scrollIntoView()
 refresh()
 setInterval(refresh,600000)
 setInterval(draw,60000)

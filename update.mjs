@@ -1,3 +1,4 @@
+import {forecast} from './forecast-data.mjs'
 const root='https://api.gios.gov.pl/pjp-api/v1/rest/'
 const community='https://data.sensor.community/airrohr/v1/filter/area=54.35,18.52,10'
 const valid=x=>Number.isFinite(x)&&x>=0
@@ -44,7 +45,8 @@ async function readings(){
  return result
 }
 import {writeFile} from 'node:fs/promises'
-const result=await readings()
+const [result,prediction]=await Promise.all([readings(),forecast().catch(()=>null)])
+if(prediction)result.forecast=prediction
 console.log('Sources',Object.keys(result),'Community sensors',Object.keys(result.local||{}))
 if(!result.fine?.length&&!result.dust?.length&&!Object.keys(result.local||{}).length)throw Error('Missing measurements')
 await writeFile('public/data.json',JSON.stringify(result))
