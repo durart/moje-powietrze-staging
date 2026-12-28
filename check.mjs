@@ -17,7 +17,7 @@ assert.equal(vm.runInContext('new Set(points.map(p=>p.id)).size',context),4)
 assert.equal(vm.runInContext('valuesFor(points[3],{dust:[[123,17]]})[1][1]',context),17)
 assert.equal(vm.runInContext('valuesFor(points[0],{78386:[123,0,9]})[0][1]',context),0)
 assert.equal(vm.runInContext('valuesFor(points[2],{})[0][1]',context),undefined)
-assert.ok(read('sw.js').includes('./map.js?v=031'))
+assert.ok(read('sw.js').includes('./map.js?v=040'))
 assert.ok(read('index.html').includes('id="map"'))
 vm.runInContext(read('wind.js'),context)
 const analyze=vm.runInContext('windAnalysis',context)
@@ -36,6 +36,18 @@ for(const file of ['leaflet.css','leaflet.js']){
 }
 assert.ok(read('index.html').includes('href="#stations"'))
 for(const file of ['map.js','app.js','wind.js']){
- assert.ok(read('index.html').includes('./'+file+'?v=031'))
- assert.ok(read('sw.js').includes('./'+file+'?v=031'))
+ assert.ok(read('index.html').includes('./'+file+'?v=040'))
+ assert.ok(read('sw.js').includes('./'+file+'?v=040'))
 }
+const band=vm.runInContext('dustBand',context)
+for(const [metric,limits] of [[0,[13,35,55]],[1,[20,50,80]]]){
+ const names=['Mało','Średnio','Dużo','Bardzo dużo']
+ limits.forEach((value,i)=>{
+  assert.equal(band(metric,value,false)[0],names[i])
+  assert.equal(band(String(metric),value+0.01,false)[0],names[i+1])
+ })
+}
+assert.equal(band(0,0,false)[0],'Mało')
+assert.equal(band(0,null,false)[0],'Brak')
+assert.equal(band(0,1,true)[0],'Stary')
+assert.equal(vm.runInContext('directionText(271)',context),'Z zachodu na wschód')

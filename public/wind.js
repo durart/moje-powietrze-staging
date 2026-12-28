@@ -3,7 +3,12 @@ const estate=[54.349,18.533]
 const plant=[54.32242,18.53983]
 const degrees=Math.PI/180
 const normalize=angle=>(angle+360)%360
-const compass=angle=>['N','NE','E','SE','S','SW','W','NW'][Math.round(angle/45)%8]
+function directionText(deg){
+ const from=['Z północy','Z północnego wschodu','Ze wschodu','Z południowego wschodu','Z południa','Z południowego zachodu','Z zachodu','Z północnego zachodu']
+ const toward=['południe','południowy zachód','zachód','północny zachód','północ','północny wschód','wschód','południowy wschód']
+ const i=Math.round(deg/45)%8
+ return from[i]+' na '+toward[i]
+}
 const bearing=normalize(Math.atan2((estate[1]-plant[1])*Math.cos(estate[0]*degrees),estate[0]-plant[0])/degrees)
 function windAnalysis(reading,now){
  if(!reading||reading.length!==3||!reading.every(Number.isFinite))return {label:'Brak danych o wietrze'}
@@ -12,14 +17,14 @@ function windAnalysis(reading,now){
  if(speed<2)return {label:'Wiatr zbyt słaby do oceny kierunku',speed,time}
  const to=normalize(from+180)
  const offset=Math.abs(normalize(to-bearing+180)-180)
- const label=offset<=30?'Wiatr sprzyja napływowi od Szadółek':offset<=60?'Wiatr wieje skośnie w stronę osiedla':'Wiatr nie kieruje się z zakładu na osiedle'
+ const label=offset<=30?'Wiatr wieje od Szadółek w stronę osiedla':offset<=60?'Wiatr wieje skośnie w stronę osiedla':'Wiatr nie wieje od Szadółek w stronę osiedla'
  return {time,speed,from,to,offset,label}
 }
 function windLayer(map){
  let arrow
  if(map){
   L.polyline([plant,estate],{color:'#634486',weight:3,dashArray:'5 7',interactive:false}).addTo(map)
-  for(const [coords,label] of [[plant,'Szadółki'],[estate,'Osiedle']]){
+  for(const [coords,label] of [[plant,'Szadółki'],[estate,'Nasze osiedle']]){
    const point=L.circleMarker(coords,{radius:5,color:'white',fillColor:'#522e81',fillOpacity:1,weight:2}).addTo(map)
    point.bindTooltip(label,{permanent:true,direction:coords===plant?'bottom':'top',offset:[0,coords===plant?5:-5]})
   }
@@ -38,7 +43,7 @@ function windLayer(map){
   el('windArrow').hidden=!directed
   if(directed)el('windArrow').style.transform='rotate('+w.to+'deg)'
   el('analysis').textContent=w.label
-  el('direction').textContent=directed?compass(w.from)+' ('+w.from+'°) → '+compass(w.to)+' ('+w.to+'°) · '+format(w.speed)+' km/h':w.time?format(w.speed)+' km/h':'Ocena wstrzymana'
+  el('direction').textContent=directed?directionText(w.from)+' · '+format(w.speed)+' km/h':w.time?format(w.speed)+' km/h':'Ocena wstrzymana'
   el('windTime').textContent=(directed?'Odchylenie od trasy do osiedla: '+Math.round(w.offset)+'° · ':'')+stamp(state.wind?.[0],60)
  }
 }
