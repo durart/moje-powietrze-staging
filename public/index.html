@@ -39,6 +39,11 @@
 #forecast{scroll-margin:10px}#forecast h3{margin:14px 0 0;font-size:14px;color:#496461}
 .slot{padding:10px 0;border-bottom:1px solid #dfe9e4}.slot .row{flex-wrap:wrap;gap:4px}.slot b:last-child{color:#096450;font-variant-numeric:tabular-nums}.slot small{display:block;margin-top:3px}
 #forecast p{margin:8px 0}#forecast summary{font-weight:600;font-size:14px;margin:12px 0}
+#hours{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#hours div{border-top:5px solid #879291;border-radius:9px;padding:8px 2px;background:#f2f6f4;text-align:center}
+#hours b,#hours small{display:block;font-size:12px;overflow-wrap:anywhere}
+#hours [data-grade="0"]{border-color:#087456}#hours [data-grade="1"]{border-color:#74a745}#hours [data-grade="2"]{border-color:#eaa222}#hours [data-grade="3"]{border-color:#d65524}#hours [data-grade="4"]{border-color:#a2203e}#hours [data-grade="5"]{border-color:#5b1b59}
+@media(min-width:740px){#hours{grid-template-columns:repeat(6,1fr)}}
 </style>
 <header><b><img src="./192.png" width="34" alt="">Moje Powietrze</b><button id="refresh">↻ Odśwież</button></header>
 <h1>Gdańsk · Kiełpinek <small>TEST</small></h1><p id="status" role="status">Pobieranie pomiarów…</p>
@@ -51,7 +56,10 @@
 <small>Ocena dotyczy powietrza w okolicy. Jeśli za oknem czujesz dym lub silny zapach, odłóż wietrzenie.</small>
 <details><summary>Skąd te wskazówki?</summary><p>To orientacyjne wskazówki dla zdrowej osoby dorosłej. Uwzględniamy <a href="https://powietrze.gios.gov.pl/pjp/content/health_informations">zalecenia GIOŚ</a> i oba rodzaje pyłu. Gorszy aktualny wynik w okolicy podnosi ostrożność. Zielona ocena wymaga aktualnego indeksu GIOŚ i obu pomiarów najbliższego czujnika. Wskazówki dotyczące okien są szacunkowe. Nie znamy jakości powietrza w mieszkaniu ani lokalnych zapachów.</p></details>
 </section>
-<section id="forecast"><h2>Kiedy najlepiej?</h2>
+<section id="forecast"><small>PROGNOZA · NAJBLIŻSZE 6 GODZIN</small>
+<h2 id="trendTitle">Sprawdzam zmiany…</h2><div id="hours"></div>
+<details><summary>Jak odczytać trend?</summary><p>Porównujemy pierwszą i ostatnią godzinę prognozy regionalnej. Zmiany poniżej 5 punktów w tej samej kategorii uznajemy za niewielkie. Jeśli pomiędzy nimi wystąpi gorsza kategoria, wyróżniamy tę porę. Prognoza korzysta z europejskiego indeksu, więc może różnić się od bieżącego odczytu GIOŚ.</p></details>
+<h2 style="margin-top:20px">Kiedy najlepiej?</h2>
 <p>Najlepsze godziny na bieg i krótkie wietrzenie</p>
 <div id="plans" aria-live="polite">Pobieram prognozę…</div>
 <p>Sprawdź bieżące pomiary przed wyjściem. Okno otwórz na krótko w podanym przedziale, o ile nie czujesz dymu ani uciążliwego zapachu.</p>
@@ -77,4 +85,4 @@
 <small>Granice kolejnych przedziałów w µg/m³ dla PM2,5 wynoszą 13, 35 i 55, a dla PM10 wynoszą 20, 50 i 80. Wynik równy granicy należy do niższego przedziału. </small></details></section>
 <div id="history"></div>
 <footer><details><summary>Jak czytać dane?</summary><p>Indeks dotyczy stacji GIOŚ, a nie mieszkania. Pyły GIOŚ to średnie godzinowe. Czujniki społeczne podają pomiary chwilowe i mają przybliżone lokalizacje. Nie uśredniamy tych źródeł. Czasy w strefie Warszawy. Odczyty starsze niż 2 godziny (GIOŚ) lub 20 minut (czujniki) oznaczamy jako archiwalne. Zapisane odczyty mogą pochodzić z poprzedniego połączenia.</p></details>
-<nav><span><a href="https://powietrze.gios.gov.pl/">GIOŚ</a> · <a href="https://sensor.community/">Sensor.Community</a> (ODbL)</span>TEST · 0.6.0</nav><button hidden id="install">Zainstaluj aplikację</button></footer><script src="./leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script><script src="./wind.js?v=060"></script><script src="./map.js?v=060"></script><script src="./advice.js?v=060"></script><script src="./forecast.js?v=060"></script><script src="./app.js?v=060"></script></html>
+<nav><span><a href="https://powietrze.gios.gov.pl/">GIOŚ</a> · <a href="https://sensor.community/">Sensor.Community</a> (ODbL)</span>TEST · 0.6.1</nav><button hidden id="install">Zainstaluj aplikację</button></footer><script src="./leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script><script src="./wind.js?v=061"></script><script src="./map.js?v=061"></script><script src="./advice.js?v=061"></script><script src="./forecast.js?v=061"></script><script src="./app.js?v=061"></script></html>

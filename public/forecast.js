@@ -38,12 +38,47 @@ function showForecast(){
  const box=el('plans')
  el('forecastTime').textContent=''
  if(!Array.isArray(rows)||!saved||saved>now+300000||now-saved>3*hourMs){
+  el('trendTitle').textContent='Brak aktualnej prognozy'
+  el('hours').innerHTML=''
   box.textContent='Brak aktualnej prognozy. Sprawdź ponownie po odświeżeniu danych.'
   return
  }
+ displayTrend(rows,now)
  const today=optionsForDay(rows,now,0)
  const tomorrow=optionsForDay(rows,now,1)
  const day=(name,data)=>'<h3>'+name+'</h3>'+recommendation(data,true)+recommendation(data,false)
  box.innerHTML=(today.length?day('Dzisiaj',today):'<p>Na dziś nie ma już godzin z prognozą w wybranym zakresie.</p>')+day('Jutro',tomorrow)
  el('forecastTime').textContent='Pobrano '+stamp(saved,180)
+}
+
+const airScale=['Bardzo dobre','Dobre','Umiarkowane','Złe','Bardzo złe','Skrajnie złe']
+function airGrade(value){
+ return [20,40,60,80,100].filter(limit=>value>limit).length
+}
+function hourlyTrend(rows,now){
+ const first=(Math.floor(now/hourMs)+1)*hourMs
+ const slots=Array.from({length:6},(_,i)=>{
+  const t=first+i*hourMs
+  const value=rows.find(row=>row[0]===t)?.[1]
+  return {t,value:Number.isFinite(value)&&value>=0?value:null}
+ })
+ if(slots.some(s=>s.value===null))return {slots,title:'Za mało danych, by ocenić zmianę'}
+ const values=slots.map(s=>s.value)
+ const delta=values[5]-values[0]
+ const worst=Math.max(...values)
+ const peak=slots[values.indexOf(worst)]
+ const changing=airGrade(worst)>Math.max(airGrade(values[0]),airGrade(values[5]))
+ const title=changing?'Przejściowe pogorszenie około '+warsaw.format(peak.t):
+  Math.abs(delta)<5&&airGrade(values[0])===airGrade(values[5])?'Warunki pozostaną podobne':
+  delta<0?'Powietrze powinno się poprawić':'Powietrze może się pogorszyć'
+ return {slots,title}
+}
+function displayTrend(rows,now){
+ const {slots,title}=hourlyTrend(rows,now)
+ el('trendTitle').textContent=title
+ el('hours').innerHTML=slots.map(({t,value})=>{
+  const grade=value===null?-1:airGrade(value)
+  const day=calendar.format(t)===calendar.format(now)?'':'jutro '
+  return '<div data-grade="'+grade+'"><small>'+day+warsaw.format(t)+'</small><b>'+(airScale[grade]||'Brak danych')+'</b></div>'
+ }).join('')
 }
