@@ -11,14 +11,14 @@ function valuesFor(p,data){
 }
 // Simplified dust bands, independent of the official multi-pollutant station index.
 const dustBands=[
- ['Mało','mało pyłu','#08654e','white'],
- ['Średnio','średnia ilość pyłu','#bde3a1','#153c32'],
- ['Dużo','dużo pyłu','#ffcc72','#512903'],
- ['Bardzo dużo','bardzo dużo pyłu','#982039','white']
+ ['Bardzo dobre','mało pyłu','#08654e','white'],
+ ['Dobre','średnia ilość pyłu','#bde3a1','#153c32'],
+ ['Umiarkowane','dużo pyłu','#ffcc72','#512903'],
+ ['Niekorzystne','bardzo dużo pyłu','#982039','white']
 ]
 function dustBand(metric,value,expired){
- if(!Number.isFinite(value)||value<0)return ['Brak','brak pomiaru','#52606b','white']
- if(expired)return ['Stary','odczyt jest nieaktualny','#52606b','white']
+ if(!Number.isFinite(value)||value<0)return ['Brak danych','brak pomiaru','#52606b','white']
+ if(expired)return ['Nieaktualne','odczyt jest nieaktualny','#52606b','white']
  const limits=Number(metric)===0?[13,35,55]:[20,50,80]
  return dustBands[limits.filter(limit=>value>limit).length]
 }
@@ -37,9 +37,6 @@ function initMap(){
   updateWind()
   const name=metric.value==='0'?'drobny pył PM2,5':'pył PM10'
   el('dustHint').textContent=metric.value==='0'?'PM2,5 to drobne cząstki pyłu.':'PM10 obejmuje drobne i większe cząstki pyłu.'
-  const nearest=describe(points[0],state,metric.value)
-  el('summary').textContent='Najbliższy czujnik (1,2 km) · '+nearest[1]+'.'
-  el('summary').style.borderColor=nearest[2]
   for(const {point,button} of pins){
    const [date]=valuesFor(point,state)[metric.value]
    const old=stale(date,point.official?120:20)
@@ -74,7 +71,7 @@ function initMap(){
   button.className='pin'+(point.official?' official':'')
   button.onclick=()=>{selected=point;display();details.scrollIntoView({block:'nearest'})}
   if(map){
-   const icon=L.divIcon({html:button,className:'air-marker',iconSize:[78,44]})
+   const icon=L.divIcon({html:button,className:'air-marker',iconSize:[88,44]})
    L.marker(point.coords,{icon,keyboard:false,interactive:false}).addTo(map)
    L.DomEvent.disableClickPropagation(button)
   }else{

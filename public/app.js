@@ -20,6 +20,7 @@ function merge(next){
 let refreshMap
 try{refreshMap=initMap()}catch{el('mapNote').textContent='Nie udało się uruchomić mapy. Odśwież stronę.';refreshMap=windLayer(null)}
 function draw(){
+ showAdvice()
  refreshMap?.()
  const expanded=el("history").querySelector("details")?.open
  const [t,level]=state.index||[]
@@ -60,4 +61,5 @@ if(location.hash==='#stations')el('stations').scrollIntoView()
 refresh()
 setInterval(refresh,600000)
 setInterval(draw,60000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();refresh()}})
 window.addEventListener('online',refresh)
