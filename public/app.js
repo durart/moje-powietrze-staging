@@ -17,8 +17,11 @@ function merge(next){
  try{localStorage.setItem('air-staging-v1',JSON.stringify(state))}catch{}
  return count
 }
+let refreshMap
+window.addEventListener('load',()=>{refreshMap=initMap()})
 function draw(){
- const expanded=el("panel").querySelector("details")?.open
+ refreshMap?.()
+ const expanded=el("history").querySelector("details")?.open
  const [t,level]=state.index||[]
  const card=(key,label)=>'<div>'+label+'<b>'+format(state[key]?.[0]?.[1])+'</b><small>'+stamp(state[key]?.[0]?.[0])+'</small></div>'
  const rows=Object.entries(stations).sort((a,b)=>a[1].localeCompare(b[1])).map(([id,km])=>{
@@ -28,9 +31,10 @@ function draw(){
  const history=(state.fine||[]).slice(0,12).reverse()
  const max=Math.max(1,...history.map(r=>r[1]))
  el('panel').innerHTML='<article><svg viewBox="0 0 300 180" aria-hidden="true">'+Array.from({length:12},(_,i)=>'<path d="M0 '+(50+i*7)+' Q100 '+(145+i*5)+' 180 '+(58+i*6)+' T350 '+(52+i*7)+'" fill="none" stroke="#90eed1"/>').join('')+'</svg><small>INDEKS GIOŚ · '+stamp(t)+'</small><strong style="color:'+(stale(t,120)?'white':colors[level])+'">'+(stale(t,120)?'Brak bieżącego indeksu':labels[level])+'</strong><div>Lawendowe Wzgórze · 3,25 km</div><main>'+card('fine','PM2,5 · µg/m³')+card('dust','PM10 · µg/m³')+'</main></article>'+
- '<section><h2>Czujniki w okolicy</h2><p>Sensor.Community · chwilowe, µg/m³</p><table><thead><tr><th>Czujnik</th><th>PM2,5</th><th>PM10</th></tr></thead><tbody>'+rows+'</tbody></table></section>'+
+ '<section><h2>Czujniki w okolicy</h2><p>Sensor.Community · chwilowe, µg/m³</p><table><thead><tr><th>Czujnik</th><th>PM2,5</th><th>PM10</th></tr></thead><tbody>'+rows+'</tbody></table></section>'
+ el('history').innerHTML=
  (history.length?'<section><h2>PM2,5 · ostatnie pomiary GIOŚ</h2><small>Lawendowe Wzgórze · średnie godzinowe · µg/m³</small><div id="chart">'+history.map(([date,n])=>'<i title="'+stamp(date)+' · '+format(n)+'" style="height:'+Math.max(2,n/max*100)+'%"></i>').join('')+'</div><div class="row"><small>'+stamp(history[0][0]).split(' ·')[0]+'</small><small>'+stamp(history.at(-1)[0]).split(' ·')[0]+'</small></div><details><summary>Wartości pomiarów</summary>'+history.map(([d,n])=>'<div>'+stamp(d)+' — '+format(n)+'</div>').join('')+'</details></section>':'')
- if(expanded)el('panel').querySelector('details').open=true
+ if(expanded)el('history').querySelector('details').open=true
 }
  
 async function refresh(){

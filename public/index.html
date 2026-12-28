@@ -1,9 +1,28 @@
 <!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#143e38"><title>Moje Powietrze · Kiełpinek</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./192.png">
-<style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"><style>
 *{box-sizing:border-box}body{margin:0 auto;background:#f4f6f2;color:#163e39;font:16px/1.5 system-ui;max-width:860px;padding:24px 16px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header b{font-size:19px;letter-spacing:-.7px}button{border:1px solid #ccd9d3;border-radius:30px;background:white;padding:11px 15px;color:inherit;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}small,footer,p{font-size:13px;color:#516963}h1{font-size:30px;margin:26px 0 0;letter-spacing:-1px}p{margin:4px 0 18px}article,section{border-radius:24px;padding:22px;background:white;margin:14px 0}article{background:#123f39;color:white;position:relative;overflow:hidden}article>*{position:relative}article svg{position:absolute;right:-20px;top:0;width:58%;opacity:.25}article small{color:#d2e6df}h2{font-size:18px;margin:0 0 10px}strong{font-size:clamp(28px,6vw,46px);letter-spacing:-1px;display:block;margin:6px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}main div{background:#ffffff12;border-radius:15px;padding:14px}main b{display:block;font-size:30px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;border-top:1px solid #dae5df;padding:14px 0}th{font-size:13px}td:first-child,th:first-child{text-align:left;width:48%}td small{display:block}footer{padding:6px}a{color:inherit}summary{cursor:pointer}#chart{display:flex;height:88px;gap:4px;align-items:end;margin:15px 0 5px}i{background:#409a86;flex:1;border-radius:3px}nav{margin-top:20px}section{border:1px solid #e1e9e3}#status{font-size:13px}header img{vertical-align:middle;border-radius:10px;margin-right:6px}@media(max-width:440px){article,section{padding:16px}header b{font-size:16px}button{padding:11px}body{padding:16px 10px}small{font-size:12px}}
+
+#map{height:clamp(335px,47vh,460px);position:relative;background:#e6eee9;border-radius:16px;isolation:isolate;margin-bottom:10px}
+#map .pin{background:#006950;color:white;border:2px solid white;padding:0;width:56px;height:44px;font-size:15px;box-shadow:0 2px 6px #0004;pointer-events:auto}
+#map>.pin{position:absolute;transform:translate(-50%,-50%)}
+#map .official{background:#3047a0}
+#map .old{border-style:dashed}
+#map .pin[aria-pressed=true]{outline:3px solid #fcac31;outline-offset:1px}
+#map .pin:focus-visible{outline:4px solid black}
+#selected{margin-top:12px;padding:14px;border-radius:14px;background:#eff5f1}
+.readings{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;font-size:14px}
+#metric{background:white;border:1px solid #bcccc3;color:#123f39;border-radius:12px;padding:10px;font-size:16px}
+#fit{padding:10px;font-size:12px}#stations h2{margin:0}
 </style>
 <header><b><img src="./192.png" width="34" alt="">Moje Powietrze</b><button id="refresh">↻ Odśwież</button></header>
 <h1>Gdańsk · Kiełpinek <small>TEST</small></h1><p id="status" role="status">Pobieranie pomiarów…</p>
-<div id="panel"></div>
+<div id="panel"></div><section id="stations">
+<div class="row"><h2>Mapa pomiarów</h2><select id="metric" aria-label="Pył na mapie"><option value="0">PM2,5</option><option value="1">PM10</option></select></div>
+<p>Dotknij wyniku, aby zobaczyć oba pomiary.</p>
+<div id="map" aria-label="Stacje pomiarowe w okolicy"></div>
+<div class="row"><small><span style="color:#006950">● Czujniki</span> · <span style="color:#3047a0">● GIOŚ</span> · µg/m³</small><button id="fit">Pokaż całość</button></div>
+<small id="mapNote">Lokalizacje przybliżone. Przerywany obrys oznacza starszy odczyt lub brak danych.</small>
+<div id="selected" aria-live="polite"></div></section>
+<div id="history"></div>
 <footer><details><summary>Jak czytać dane?</summary><p>Indeks dotyczy stacji GIOŚ, a nie mieszkania. Pyły GIOŚ to średnie godzinowe. Czujniki społeczne podają pomiary chwilowe i mają przybliżone lokalizacje. Nie uśredniamy tych źródeł. Czasy w strefie Warszawy. Odczyty starsze niż 2 godziny (GIOŚ) lub 20 minut (czujniki) oznaczamy jako archiwalne. Zapisane odczyty mogą pochodzić z poprzedniego połączenia.</p></details>
-<nav><span><a href="https://powietrze.gios.gov.pl/">GIOŚ</a> · <a href="https://sensor.community/">Sensor.Community</a> (ODbL)</span>TEST · 0.1.0</nav><button hidden id="install">Zainstaluj aplikację</button></footer><script src="./app.js"></script></html>
+<nav><span><a href="https://powietrze.gios.gov.pl/">GIOŚ</a> · <a href="https://sensor.community/">Sensor.Community</a> (ODbL)</span>TEST · 0.2.0</nav><button hidden id="install">Zainstaluj aplikację</button></footer><script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script><script src="./map.js"></script><script src="./app.js"></script></html>
